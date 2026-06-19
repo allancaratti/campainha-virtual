@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campainha Virtual</title>
+
+<style>
+body{
+    margin:0;
+    background:#f4f4f4;
+    font-family:Arial,sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+.card{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    text-align:center;
+    width:90%;
+    max-width:450px;
+    box-shadow:0 0 20px rgba(0,0,0,.15);
+}
+button{
+    width:100%;
+    padding:18px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    background:#1f6feb;
+    color:white;
+    cursor:pointer;
+}
+button:disabled{
+    background:#999;
+}
+#status{
+    margin-top:20px;
+}
+#contador{
+    margin-top:10px;
+    font-weight:bold;
+}
+</style>
+
+</head>
+<body>
+
+<div class="card">
+
+<h1>🔔 Campainha Virtual</h1>
+
+<p>Toque abaixo para avisar o morador.</p>
+
+<button id="btn">🔔 TOCAR CAMPAINHA</button>
+
+<div id="status"></div>
+<div id="contador"></div>
+<div class="divinetech-footer">
+
+    <p>
+        Quer uma igual?
+    </p>
+
+    <a
+        href="https://divinetech-solutions-ejqe1h9.gamma.site"
+        target="_blank"
+        rel="noopener noreferrer">
+
+        Chama a DivineTech
+
+    </a>
+
+</div>
+
+</div>
+
+
+<script>
+
+const WEBHOOK_URL = "https://eoljq7tphuz51j6.m.pipedream.net";
+
+let bloqueado = false;
+
+document.getElementById("btn").addEventListener("click", tocarCampainha);
+
+function detectarSO(){
+
+    const ua = navigator.userAgent;
+
+    if(ua.includes("Android")) return "Android";
+    if(ua.includes("iPhone")) return "iPhone";
+    if(ua.includes("iPad")) return "iPad";
+    if(ua.includes("Windows")) return "Windows";
+    if(ua.includes("Mac")) return "macOS";
+
+    return "Desconhecido";
+}
+
+function detectarBrowser(){
+
+    const ua = navigator.userAgent;
+
+    if(ua.includes("Edg")) return "Edge";
+    if(ua.includes("Chrome")) return "Chrome";
+    if(ua.includes("Firefox")) return "Firefox";
+    if(ua.includes("Safari")) return "Safari";
+
+    return "Desconhecido";
+}
+
+function tocarCampainha(){
+
+    if(bloqueado) return;
+
+    bloqueado = true;
+
+    document.getElementById("btn").disabled = true;
+
+    fetch(WEBHOOK_URL,{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            dataHora:new Date().toLocaleString("pt-BR"),
+            sistema:detectarSO(),
+            navegador:detectarBrowser(),
+            idioma:navigator.language,
+            tela:screen.width + "x" + screen.height
+        })
+    })
+    .then(()=>{
+
+        document.getElementById("status").innerHTML =
+        "✅ Sua presença foi informada ao morador.<br><br>Por favor aguarde.";
+
+        iniciarContagem();
+
+    });
+
+}
+
+function iniciarContagem(){
+
+    let segundos = 15;
+
+    document.getElementById("contador").innerHTML =
+    "Nova tentativa em 15 segundos";
+
+    const timer = setInterval(()=>{
+
+        segundos--;
+
+        document.getElementById("contador").innerHTML =
+        "Nova tentativa em " + segundos + " segundos";
+
+        if(segundos <= 0){
+
+            clearInterval(timer);
+
+            document.getElementById("contador").innerHTML =
+            "Campainha disponível";
+
+            document.getElementById("btn").disabled = false;
+
+            bloqueado = false;
+
+        }
+
+    },1000);
+
+}
+
+</script>
+
+
+</body>
+</html>
